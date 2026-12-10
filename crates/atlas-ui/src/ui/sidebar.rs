@@ -1128,32 +1128,8 @@ impl RenderOnce for AtlasLauncherTrigger {
                 )
             })
             .when(!self.collapsed, |s| {
-                let initial = self
-                    .profile_name
-                    .chars()
-                    .find(|c| c.is_alphanumeric())
-                    .map_or_else(|| "A".to_string(), |c| c.to_uppercase().collect());
                 s.justify_start()
-                    .font_weight(gpui::FontWeight::BOLD)
-                    .child(
-                        div()
-                            .size(crate::ui::rem_px(22.))
-                            .flex_none()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .rounded_full()
-                            .bg(cx.theme().primary)
-                            .text_color(cx.theme().primary_foreground)
-                            .text_xs()
-                            .font_weight(gpui::FontWeight::EXTRA_BOLD)
-                            .child(initial),
-                    )
-                    .child(
-                        RowInk::new(self.profile_name, RowIcon::None, self.fg, false)
-                            .into_element(),
-                    )
-                    .child(icon(AtlasIcon::CaretDown, 11.0, self.muted.opacity(0.78)))
+                    .child(icon(AtlasIcon::Gear, 16.0, self.fg))
             })
     }
 }
