@@ -246,6 +246,7 @@ impl App {
             }
         }
         state.profiles = profiles;
+        apply_folder_view_prefs(&mut state);
         migrate_global_recent_folders(&mut state);
         if !state.settings.getting_started_seen {
             state.overlay.show_getting_started = true;
@@ -1077,6 +1078,26 @@ impl App {
             command_shortcut_conflict: None,
             vim_pending_key: None,
         }
+    }
+}
+
+/// Restored tabs carry the view they closed with; a folder's saved view wins.
+fn apply_folder_view_prefs(state: &mut AppState) {
+    use atlas_model::profiles::FolderViewFeature;
+    let prefs = state.profiles.active().scoped::<FolderViewFeature>();
+    for tile in state.all_pane_tile_ids() {
+        let Some(Tile::Pane(pane)) = state.pane_tree.tiles.get_mut(tile) else {
+            continue;
+        };
+        let Some(pref) = pane.location.fs_dir().and_then(|dir| prefs.get(dir)) else {
+            continue;
+        };
+        if pane.view_mode != atlas_model::settings::ViewMode::Miller {
+            pane.view_mode = pref.view_mode;
+        }
+        pane.sort_col = pref.sort_col;
+        pane.sort_dir = pref.sort_dir;
+        pane.details_columns = pref.columns;
     }
 }
 
