@@ -4,7 +4,7 @@
 use crate::app::App;
 use crate::ui::glass::control_colors;
 #[cfg(not(windows))]
-use crate::ui::icons::{icon, AtlasIcon};
+use crate::ui::icons::AtlasIcon;
 use crate::ui::motion::MotionFeedbackExt as _;
 use gpui::prelude::*;
 use gpui::ColorExt as _;
@@ -13,10 +13,23 @@ use gpui::{
 };
 use gpui_component::{h_flex, tooltip::Tooltip, ActiveTheme, InteractiveElementExt};
 
+// Linux (driftwm): a single close button, flush with the right edge.
+#[cfg(target_os = "linux")]
+const CONTROL_SIZE: f32 = 34.0;
+#[cfg(not(target_os = "linux"))]
 const CONTROL_SIZE: f32 = 28.0;
 const GAP: f32 = 4.0;
+#[cfg(target_os = "linux")]
+const WIDTH: f32 = CONTROL_SIZE;
+#[cfg(not(target_os = "linux"))]
 const WIDTH: f32 = CONTROL_SIZE * 3.0 + GAP * 2.0;
+#[cfg(target_os = "linux")]
+pub(crate) const HEIGHT: f32 = CONTROL_SIZE;
+#[cfg(not(target_os = "linux"))]
 pub(crate) const HEIGHT: f32 = 30.0;
+#[cfg(target_os = "linux")]
+const INSET: f32 = 8.0;
+#[cfg(not(target_os = "linux"))]
 const INSET: f32 = 16.0;
 
 impl App {
@@ -268,8 +281,10 @@ pub(crate) fn corner_titlebar(
         .h(crate::ui::rem_px(HEIGHT))
         .gap(crate::ui::rem_px(GAP))
         .items_center()
-        .child(control(Control::Minimize, maximized, foreground, hover))
-        .child(control(Control::Maximize, maximized, foreground, hover))
+        .when(!cfg!(target_os = "linux"), |s| {
+            s.child(control(Control::Minimize, maximized, foreground, hover))
+                .child(control(Control::Maximize, maximized, foreground, hover))
+        })
         .child(control(Control::Close, maximized, foreground, hover))
         .into_any_element()
 }
@@ -305,18 +320,24 @@ fn control(action: Control, maximized: bool, foreground: Hsla, hover: Hsla) -> i
         })
         .into_any_element();
     #[cfg(not(windows))]
-    let symbol = icon(
-        match action {
-            Control::Minimize => AtlasIcon::Minus,
-            Control::Maximize if maximized => AtlasIcon::Copy,
-            Control::Maximize => AtlasIcon::Square,
-            Control::Close => AtlasIcon::X,
-        },
-        10.0,
-        foreground.opacity(0.72),
-    );
+    let symbol = gpui::svg()
+        .path(
+            match action {
+                Control::Minimize => AtlasIcon::Minus,
+                Control::Maximize if maximized => AtlasIcon::Copy,
+                Control::Maximize => AtlasIcon::Square,
+                Control::Close => AtlasIcon::X,
+            }
+            .path(),
+        )
+        .size(crate::ui::rem_px(if cfg!(target_os = "linux") { 14.0 } else { 10.0 }))
+        .flex_none()
+        .text_color(foreground.opacity(0.72))
+        .group_hover(id, move |s| s.text_color(foreground))
+        .into_any_element();
     div()
         .id(id)
+        .group(id)
         .size(crate::ui::rem_px(CONTROL_SIZE))
         .flex_none()
         .flex()
@@ -327,7 +348,13 @@ fn control(action: Control, maximized: bool, foreground: Hsla, hover: Hsla) -> i
         .bg(hover.opacity(0.0))
         .text_color(foreground.opacity(0.72))
         .motion_feedback()
-        .hover(move |s| s.bg(hover).text_color(foreground))
+        // Linux: no hover box, the glyph only turns lighter.
+        .when(!cfg!(target_os = "linux"), |s| {
+            s.hover(move |s| s.bg(hover).text_color(foreground))
+        })
+        .when(cfg!(target_os = "linux"), |s| {
+            s.hover(move |s| s.text_color(foreground))
+        })
         // Windows owns these non-client controls, including maximize's Snap UI.
         .when(cfg!(windows), |s| s.window_control_area(area))
         .when(!cfg!(windows), |s| {
