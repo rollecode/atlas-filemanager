@@ -479,19 +479,7 @@ impl App {
             "startup: pane loads queued"
         );
 
-        let update_tx = tx.clone();
-        rt.spawn(async move {
-            match atlas_core::update::check_for_update(atlas_core::update::APP_VERSION).await {
-                Ok(Some(update)) => {
-                    let _ = update_tx.send(BgResult::AppUpdateAvailable {
-                        version: update.version,
-                        url: update.url,
-                    });
-                }
-                Ok(None) => {}
-                Err(err) => tracing::debug!(?err, "update check failed"),
-            }
-        });
+        // Fork: no update check, upstream releases do not apply to this build.
 
         // Premium entitlement (Store add-on or Polar key) updates the global edition.
         rt.spawn(async {
