@@ -79,6 +79,7 @@ pub struct MenuColors {
 const SCROLLBAR_GUTTER: f32 = 16.0;
 const ATLAS_LAUNCHER_MENU_WIDTH: f32 = 260.0;
 const PROFILE_MENU_WIDTH: f32 = 236.0;
+const HIDE_DROPZONE: bool = true;
 
 pub struct SidebarPanel {
     app: WeakEntity<AtlasApp>,
@@ -721,19 +722,6 @@ fn atlas_launcher_content(
                 }
             }
         })
-        .child(atlas_launcher_row(
-            app.clone(),
-            popover.clone(),
-            "atlas-launcher-profiles",
-            AtlasIcon::UserSwitch,
-            rust_i18n::t!("atlas_menu_profiles").to_string(),
-            Some(rust_i18n::t!("atlas_menu_profiles_hint").to_string()),
-            profiles_open,
-            true,
-            None,
-            None,
-            colors,
-        ))
         .when(!premium, |menu| {
             menu.child(atlas_launcher_row(
                 license_app.clone(),
@@ -796,33 +784,6 @@ fn atlas_launcher_content(
                 .command_shortcut_keystroke("sys.settings"),
             colors,
         ))
-        .when(cfg!(any(windows, target_os = "linux")), |s| {
-            #[cfg(windows)]
-            let (label_key, setting_id, active) =
-                ("settings_win_e", "win-e", app_entity.read(cx).win_e_enabled);
-            #[cfg(target_os = "linux")]
-            let (label_key, setting_id, active) = (
-                "settings_default_fm",
-                "default-file-manager",
-                app_entity.read(cx).win_e_enabled,
-            );
-            #[cfg(not(any(windows, target_os = "linux")))]
-            let (label_key, setting_id, active) = ("settings_win_e", "win-e", false);
-            s.child(atlas_launcher_row_with_toggle(
-                app.clone(),
-                popover.clone(),
-                "atlas-launcher-default-fm",
-                AtlasIcon::Folder,
-                rust_i18n::t!(label_key).to_string(),
-                None,
-                false,
-                false,
-                Some(Action::ToggleSetting(setting_id)),
-                None,
-                Some(active),
-                colors,
-            ))
-        })
         .child(atlas_launcher_row(
             app.clone(),
             popover.clone(),
@@ -1664,7 +1625,8 @@ impl Render for SidebarPanel {
         let section_count = sections.len();
 
         for (idx, section) in sections {
-            if section.hidden {
+            // Fork: Tags hidden.
+            if section.hidden || section.kind == SectionKind::Tags {
                 continue;
             }
             if section.kind == SectionKind::Linux
@@ -1747,7 +1709,8 @@ impl Render for SidebarPanel {
             )
             .vertical_scrollbar(&self.scroll);
 
-        if sidebar_collapsed {
+        // Fork: Dropzone hidden.
+        if sidebar_collapsed || HIDE_DROPZONE {
             app.update(cx, |this, _| {
                 this.dropzone_bounds = None;
                 this.dropzone_rects.clear();
@@ -2514,7 +2477,7 @@ fn render_collapsed_sections(
         .active()
         .sidebar_sections
         .iter()
-        .filter(|section| !section.hidden)
+        .filter(|section| !section.hidden && section.kind != SectionKind::Tags)
         .cloned()
         .collect();
     let mut drew_section = false;

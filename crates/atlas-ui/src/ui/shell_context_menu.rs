@@ -1047,7 +1047,9 @@ impl App {
             atlas_items.push((AtlasCmd::DiskCleanup, false));
         }
 
-        let show_tags_group = !state.background
+        // Fork: Tags hidden.
+        let show_tags_group = false
+            && !state.background
             && !is_recycle_bin
             && !drive_root
             && !state.paths.is_empty()

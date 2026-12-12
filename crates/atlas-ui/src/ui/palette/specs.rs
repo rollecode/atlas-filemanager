@@ -3156,12 +3156,6 @@ impl App {
                 files,
             ),
             (
-                "profiles",
-                rust_i18n::t!("palette_cat_profiles").into(),
-                AtlasIcon::UserSwitch,
-                profiles,
-            ),
-            (
                 "themes",
                 rust_i18n::t!("palette_cat_themes").into(),
                 AtlasIcon::Palette,
