@@ -41,6 +41,7 @@ pub mod crash_report;
 pub mod ext;
 pub mod fs;
 pub mod license;
+pub mod picker;
 pub mod search;
 pub mod space_lens;
 pub mod update;

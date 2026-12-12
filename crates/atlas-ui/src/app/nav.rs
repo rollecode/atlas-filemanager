@@ -787,6 +787,9 @@ impl App {
         path: PathBuf,
         archive_root: Option<PathBuf>,
     ) {
+        if archive_root.is_none() && atlas_core::picker::finish(&[path.clone()]) {
+            return;
+        }
         if let Some(archive) = archive_root {
             let open_id = self.state.next_op_id();
             self.rt.spawn(async move {

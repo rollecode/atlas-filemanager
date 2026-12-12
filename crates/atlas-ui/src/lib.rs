@@ -45,6 +45,7 @@ mod input;
 #[cfg(test)]
 mod color_input_tests;
 
+pub use atlas_core::picker;
 pub mod app;
 pub mod assets;
 /// Platform drag-and-drop: neutral types + Windows OLE implementation.

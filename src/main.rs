@@ -61,6 +61,8 @@ fn main() {
     for arg in std::env::args_os().skip(1) {
         if arg == "--background" || arg == "-b" {
             start_in_background = true;
+        } else if arg == "--pick" {
+            atlas_ui::picker::enable();
         } else {
             initial_paths.push(arg.into());
         }

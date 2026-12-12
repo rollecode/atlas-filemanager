@@ -1058,6 +1058,9 @@ impl App {
     }
 
     pub(crate) fn spawn_open_files(&self, paths: Vec<PathBuf>) {
+        if atlas_core::picker::finish(&paths) {
+            return;
+        }
         self.rt.spawn(async move {
             let _ = tokio::task::spawn_blocking(move || {
                 for path in paths {

@@ -183,6 +183,9 @@ pub fn load_session() -> Option<atlas_model::layout_tree::Tree<TabData>> {
 }
 
 pub fn save_session(tree: &atlas_model::layout_tree::Tree<TabData>) {
+    if crate::picker::is_active() {
+        return;
+    }
     let mut tree = tree.clone();
     scrub_private_tree(&mut tree);
     let volumes = volume_snapshot();
