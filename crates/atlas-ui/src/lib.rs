@@ -37,7 +37,8 @@ macro_rules! eprint {
     }};
 }
 
-rust_i18n::i18n!("locales", fallback = "en");
+// Fork: English only; all 23 locales make one 33k-line function LLVM needs hours for.
+rust_i18n::i18n!("locales-en", fallback = "en");
 
 mod input;
 

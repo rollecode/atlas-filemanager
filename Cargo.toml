@@ -195,6 +195,10 @@ lto = false
 codegen-units = 16
 incremental = true
 
+# Fork: full optimisation of atlas-ui takes hours; UI code does fine at O1.
+[profile.release-perf.package.atlas-ui]
+opt-level = 1
+
 # Vendored gpui-component fork with Atlas tab styling patches. Keep every
 # gpui-component crate on the same source to avoid duplicate GPUI app types.
 [patch."https://github.com/longbridge/gpui-component"]
