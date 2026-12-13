@@ -11,7 +11,8 @@ use crate::ActiveTheme;
 #[cfg(not(target_os = "linux"))]
 pub(crate) const SHADOW_SIZE: Pixels = px(0.0);
 #[cfg(target_os = "linux")]
-pub(crate) const SHADOW_SIZE: Pixels = px(12.0);
+// Fork: driftwm offsets pointer events by the shadow inset, so draw none.
+pub(crate) const SHADOW_SIZE: Pixels = px(0.0);
 const BORDER_SIZE: Pixels = px(1.0);
 /// Half-width of the resize hit band on each side of the visible frame (inner border).
 const RESIZE_HIT_SIZE: Pixels = px(4.0);
