@@ -50,7 +50,7 @@ type StackSafe<T> = stacksafe::StackSafe<T>;
 #[cfg(not(feature = "stacker"))]
 type StackSafe<T> = T;
 
-const DRAG_THRESHOLD: f64 = 2.;
+const DRAG_THRESHOLD: f64 = 8.;
 const DEFAULT_TOOLTIP_SHOW_DELAY: Duration = Duration::from_millis(500);
 
 /// System hover timing shared by native elements and component tooltips.
@@ -3468,6 +3468,11 @@ impl Interactivity {
                         let Some(mouse_down) = pending_mouse_down.clone() else {
                             return;
                         };
+                        // Fork: a lost mouse-up must not start a drag on a plain hover.
+                        if event.pressed_button != Some(MouseButton::Left) {
+                            pending_mouse_down.take();
+                            return;
+                        }
                         if cx.has_active_drag() || mouse_down.button != MouseButton::Left {
                             return;
                         }
